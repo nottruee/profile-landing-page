@@ -1,14 +1,24 @@
-// ---------- Rain ----------
-// Canvas rain: one node, one loop. Slower + longer than the div version.
-(function initRain() {
+// ---------- Seasonal Weather ----------
+// Snow from November 15 through February, rain during the rest of the year.
+(function initWeather() {
   const canvas = document.getElementById('rain');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let drops = [];
+  let particles = [];
   let raf = 0;
+
+  function isWinterSeason() {
+    const now = new Date();
+    const month = now.getMonth();
+    const day = now.getDate();
+
+    return month === 10 && day >= 15 || month === 11 || month === 0 || month === 1;
+  }
+
+  const snowing = isWinterSeason();
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -19,20 +29,27 @@
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    createDrops();
+    createParticles();
   }
 
-  function createDrops() {
+  function createParticles() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    // Fewer drops on small screens so phones don't cook.
-    const density = w > 1200 ? 30000 : 10000;
+    const density = w > 1200 ? (snowing ? 18000 : 30000) : (snowing ? 6000 : 10000);
     const count = Math.floor((w * h) / density);
-    drops = Array.from({ length: count }, () => ({
+
+    particles = Array.from({ length: count }, () => snowing ? ({
       x: Math.random() * w,
       y: Math.random() * h,
-      length: Math.random() * 30 + 15,   // 15–45px, longer streaks
-      speed: Math.random() * 1.5 + 0.8,  // 0.8–2.3 px/frame, slower
+      radius: Math.random() * 2.2 + 0.8,
+      speed: Math.random() * 0.7 + 0.35,
+      drift: Math.random() * 0.8 - 0.4,
+      opacity: Math.random() * 0.45 + 0.35,
+    }) : ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      length: Math.random() * 30 + 15,
+      speed: Math.random() * 1.5 + 0.8,
       opacity: Math.random() * 0.3 + 0.1,
     }));
   }
@@ -51,17 +68,31 @@
     ctx.lineWidth = 1.5;
     ctx.lineCap = 'round';
 
-    for (const d of drops) {
-      ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(d.x, d.y + d.length);
-      ctx.strokeStyle = `rgba(100, 140, 200, ${d.opacity * 1.5})`;
-      ctx.stroke();
+    for (const particle of particles) {
+      if (snowing) {
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(225, 235, 255, ${particle.opacity})`;
+        ctx.fill();
 
-      d.y += d.speed * dt * 60; // speed means "px per 1/60s"
-      if (d.y > h) {
-        d.y = -d.length;
-        d.x = Math.random() * w;
+        particle.y += particle.speed * dt * 60;
+        particle.x += particle.drift * dt * 60;
+        if (particle.y > h) {
+          particle.y = -particle.radius;
+          particle.x = Math.random() * w;
+        }
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(particle.x, particle.y);
+        ctx.lineTo(particle.x, particle.y + particle.length);
+        ctx.strokeStyle = `rgba(100, 140, 200, ${particle.opacity * 1.5})`;
+        ctx.stroke();
+
+        particle.y += particle.speed * dt * 60;
+        if (particle.y > h) {
+          particle.y = -particle.length;
+          particle.x = Math.random() * w;
+        }
       }
     }
 
@@ -72,12 +103,19 @@
     if (reduceMotion.matches) {
       // Draw one static frame so the background isn't empty.
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      for (const d of drops) {
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x, d.y + d.length);
-        ctx.strokeStyle = `rgba(100, 140, 200, ${d.opacity * 1.5})`;
-        ctx.stroke();
+      for (const particle of particles) {
+        if (snowing) {
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(225, 235, 255, ${particle.opacity})`;
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(particle.x, particle.y);
+          ctx.lineTo(particle.x, particle.y + particle.length);
+          ctx.strokeStyle = `rgba(100, 140, 200, ${particle.opacity * 1.5})`;
+          ctx.stroke();
+        }
       }
       return;
     }

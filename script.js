@@ -38,20 +38,23 @@
     const density = w > 1200 ? (snowing ? 18000 : 30000) : (snowing ? 6000 : 10000);
     const count = Math.floor((w * h) / density);
 
-    particles = Array.from({ length: count }, () => snowing ? ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      radius: Math.random() * 2.2 + 0.8,
-      speed: Math.random() * 0.7 + 0.35,
-      drift: Math.random() * 0.8 - 0.4,
-      opacity: Math.random() * 0.45 + 0.35,
-    }) : ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      length: Math.random() * 30 + 15,
-      speed: Math.random() * 1.5 + 0.8,
-      opacity: Math.random() * 0.3 + 0.1,
-    }));
+    particles.length = Math.min(particles.length, count);
+    while (particles.length < count) {
+      particles.push(snowing ? {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        radius: Math.random() * 2.2 + 0.8,
+        speed: Math.random() * 0.7 + 0.35,
+        drift: Math.random() * 0.8 - 0.4,
+        opacity: Math.random() * 0.45 + 0.35,
+      } : {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        length: Math.random() * 30 + 15,
+        speed: Math.random() * 1.5 + 0.8,
+        opacity: Math.random() * 0.3 + 0.1,
+      });
+    }
   }
 
   let last = performance.now();
@@ -129,9 +132,7 @@
   }
 
   function onResize() {
-    stop();
     resize();
-    start();
   }
 
   function onMotionChange() {

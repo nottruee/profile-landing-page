@@ -10,18 +10,18 @@
 <body>
     <canvas id="rain" aria-hidden="true"></canvas>
 
-    <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
         <nav class="menu-links">
             <a href="../" class="menu-item">About</a>
             <a href="../projects/" class="menu-item">Projects</a>
-            <a href="../links/" class="menu-item active">Links</a>
+            <a href="../links/" class="menu-item active" aria-current="page">Links</a>
         </nav>
     </div>
 
     <header class="navbar">
         <a href="../" class="logo-text" aria-label="Home">&gt;~&lt;</a>
         <div class="nav-right">
-            <button class="icon-btn" id="menuToggle" aria-label="Toggle Menu">
+            <button class="icon-btn" id="menuToggle" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false" type="button">
                 <i class="fa-solid fa-bars" id="menuIcon"></i>
             </button>
         </div>

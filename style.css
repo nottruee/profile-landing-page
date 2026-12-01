@@ -76,10 +76,20 @@ a {
     font-size: 1.3rem;
     cursor: pointer;
     transition: color 0.2s ease;
+    width: 44px;
+    height: 44px;
 }
 
 .icon-btn:hover {
     color: #FFFFFF;
+}
+
+.icon-btn:focus-visible,
+.logo-text:focus-visible,
+.menu-item:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid #8EA2FF;
+    outline-offset: 4px;
 }
 
 .mobile-menu {
@@ -96,11 +106,14 @@ a {
     -webkit-backdrop-filter: blur(15px);
     z-index: 90;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    transition: top 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    visibility: hidden;
+    transition: top 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.4s;
 }
 
 .mobile-menu.open {
     top: 0;
+    visibility: visible;
+    transition: top 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .menu-links {

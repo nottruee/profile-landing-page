@@ -132,7 +132,9 @@
   }
 
   function onResize() {
+    stop();
     resize();
+    start();
   }
 
   function onMotionChange() {
@@ -140,10 +142,23 @@
     start();
   }
 
-  window.addEventListener('resize', onResize);
+  function onVisibilityChange() {
+    if (document.hidden) {
+      stop();
+    } else {
+      start();
+    }
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(onResize, 100);
+  });
   if (reduceMotion.addEventListener) {
     reduceMotion.addEventListener('change', onMotionChange);
   }
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   resize();
   start();
@@ -156,11 +171,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuIcon = document.getElementById('menuIcon');
   const menuLinks = document.querySelectorAll('.menu-item');
 
-  function toggleMenu() {
+  function setMenu(open) {
     if (!mobileMenu || !menuIcon) return;
-    const open = mobileMenu.classList.toggle('open');
+    mobileMenu.classList.toggle('open', open);
+    mobileMenu.setAttribute('aria-hidden', String(!open));
+    menuToggle?.setAttribute('aria-expanded', String(open));
+    menuToggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menuIcon.classList.toggle('fa-bars', !open);
     menuIcon.classList.toggle('fa-xmark', open);
+  }
+
+  function toggleMenu() {
+    if (!mobileMenu) return;
+    setMenu(!mobileMenu.classList.contains('open'));
   }
 
   if (menuToggle) {
@@ -170,8 +193,25 @@ document.addEventListener('DOMContentLoaded', () => {
   menuLinks.forEach((link) => {
     link.addEventListener('click', () => {
       if (mobileMenu && mobileMenu.classList.contains('open')) {
-        toggleMenu();
+        setMenu(false);
       }
     });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileMenu?.classList.contains('open')) {
+      setMenu(false);
+      menuToggle?.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (
+      mobileMenu?.classList.contains('open') &&
+      !mobileMenu.contains(event.target) &&
+      !menuToggle?.contains(event.target)
+    ) {
+      setMenu(false);
+    }
   });
 });
